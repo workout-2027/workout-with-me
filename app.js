@@ -22,6 +22,7 @@ let queue = Promise.resolve();
 let alerted = null; // 이미 알린 휴식의 종료 시각
 let registration = null;
 let updating = false;
+let shownDay = null; // 화면이 기준으로 삼은 날짜
 
 const say = (text) => { $('message').textContent = text; };
 
@@ -33,7 +34,11 @@ const app = {
   today: () => dateKey(Date.now()),
   plansOf: (s) => buildPlans(s.sessions, s.overrides),
   plans: () => app.plansOf(state),
-  say,
+  // 키보드가 안내 글을 가리지 않게 입력을 끝내고 보여 준다.
+  say(text) {
+    if (text) document.activeElement?.blur();
+    say(text);
+  },
   redraw: render,
   go(name, view = {}) {
     screen = name;
@@ -81,7 +86,16 @@ async function stayAwake() {
   tick?.();
 }
 
+// 앱을 켜 둔 채 날이 바뀌면 어제 고른 루틴을 버리고 새로 그린다. 운동, 결과, 기록 고치기 중에는 기다린다.
+function followDay() {
+  const day = app.today();
+  if (day === shownDay || state.active || app.view.summaryId || app.view.editing) return;
+  shownDay = day;
+  if (screen === 'today' || screen === 'calendar') { app.view = {}; render(); }
+}
+
 function everySecond() {
+  followDay();
   const rest = state.active?.rest;
   if (rest && restLeft(state.active, app.now()) === 0 && alerted !== rest.endsAt) {
     alerted = rest.endsAt;
@@ -131,16 +145,14 @@ async function start() {
   }
   const { active } = state;
   if (active?.rest && restLeft(active, app.now()) === 0) alerted = active.rest.endsAt;
+  shownDay = app.today();
   render();
   setInterval(everySecond, 500);
-  let day = app.today();
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
     everySecond();
     stayAwake();
     registration?.update().catch(() => {});
-    // 날짜가 바뀐 채로 돌아오면 오늘 화면을 새로 그린다.
-    if (day !== app.today()) { day = app.today(); if (screen === 'today' && !state.active && !app.view.summaryId) render(); }
   });
   navigator.storage?.persist?.().catch(() => {});
   watchUpdates();

@@ -1,6 +1,6 @@
 // 오늘 화면: 오늘 할 운동을 보여 주고 시작한다. 운동 중이면 운동 화면을 보여 준다.
 import { addDays, scheduledRoutine, weekday } from '../core/schedule.js';
-import { emptyPlan, targetFor } from '../core/progression.js';
+import { emptyPlan, reasonFor, targetFor } from '../core/progression.js';
 import { parseNumber, startSession } from '../core/session.js';
 import { backupDue } from '../core/state.js';
 import { targetText, wordOf } from '../core/summary.js';
@@ -30,7 +30,7 @@ function slotCard(app, slot, plan) {
       inputmode: 'decimal', autocomplete: 'off', placeholder: `${slot.unit ? `${slot.unit} ` : ''}무게(kg)`, 'aria-label': `${slot.name} 시작 무게`,
       value: weights[slot.id] || '', oninput: (e) => { weights[slot.id] = e.target.value; },
     }),
-    plan.reason && h('p', { class: 'soft' }, plan.reason));
+    reasonFor(plan, app.today()) && h('p', { class: 'soft' }, reasonFor(plan, app.today())));
 }
 
 function start(app, routine, mode) {

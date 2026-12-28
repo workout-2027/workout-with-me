@@ -1,5 +1,5 @@
 // 기록과 목표를 사람이 읽는 글로 바꾸고, 사용자가 적은 루틴 값을 검사한다.
-import { baseWeight } from './progression.js';
+import { baseWeight, roundKg } from './progression.js';
 import { parseNumber } from './session.js';
 
 export const wordOf = (slot) => (slot.kind === 'hold' ? '초' : '회');
@@ -49,7 +49,7 @@ export function improvements(session, sessions) {
     const old = lastEntry(sessions, e.slot.id, session.startedAt);
     if (!old) return [];
     const heavier = e.slot.kind === 'weight' ? baseWeight(e.sets) - baseWeight(old.sets) : 0;
-    if (heavier > 0) return [`${e.slot.name}: 무게 ${Math.round(heavier * 100) / 100}kg 증가`];
+    if (heavier > 0) return [`${e.slot.name}: 무게 ${roundKg(heavier)}kg 증가`];
     const more = total(e) - total(old);
     return heavier === 0 && more > 0 ? [`${e.slot.name}: 총 ${more}${wordOf(e.slot)} 증가`] : [];
   });
@@ -58,7 +58,7 @@ export function improvements(session, sessions) {
 export function warmupText(slot, weight) {
   if (!slot.warmup) return '';
   if (weight === null) return '준비 세트: 가벼운 무게로 2세트 먼저 하세요';
-  const part = (rate) => `${prefix(slot)}${Math.max(slot.step, Math.round((weight * rate) / slot.step) * slot.step)}kg`;
+  const part = (rate) => `${prefix(slot)}${roundKg(Math.max(slot.step, Math.round((weight * rate) / slot.step) * slot.step))}kg`;
   return `준비 세트: ${part(0.5)} × 8회, ${part(0.75)} × 5회`;
 }
 
@@ -69,6 +69,7 @@ export function checkSlot(slot) {
   if (!(slot.min >= 1 && slot.max >= 1)) return '횟수는 1 이상으로 적어 주세요.';
   if (slot.min > slot.max) return '최저 횟수가 최고 횟수보다 큽니다.';
   if (slot.rest === null || slot.rest > 600) return '휴식은 0~600초 사이로 적어 주세요.';
+  if (slot.kind === 'hold' && !(Number.isInteger(slot.step) && slot.step > 0)) return '늘리는 시간은 1초 이상의 정수로 적어 주세요.';
   if (slot.kind !== 'reps' && !(slot.step > 0)) return '증가 단위를 확인해 주세요.';
   return null;
 }
