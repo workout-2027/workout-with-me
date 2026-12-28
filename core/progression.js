@@ -1,5 +1,5 @@
 // 다음 무게와 횟수를 정하는 규칙. 규칙 설명은 docs의 설계 문서 6번에 있다.
-import { daysBetween } from './schedule.js';
+import { dateKey, daysBetween } from './schedule.js';
 
 const FAILS_BEFORE_LIGHTER = 3;
 const LAYOFF_DAYS = 14;
@@ -25,7 +25,7 @@ function lighterTarget(slot, target) {
 }
 
 // 가장 많이 쓴 무게. 같으면 무거운 쪽.
-function baseWeight(sets) {
+export function baseWeight(sets) {
   const count = new Map();
   for (const s of sets) count.set(s.weight, (count.get(s.weight) || 0) + 1);
   return [...count].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0][0];
@@ -75,7 +75,9 @@ export function buildPlans(sessions, overrides) {
   for (const { session, override } of events) {
     if (override) {
       const plan = plans.get(override.slotId) || emptyPlan();
-      plans.set(override.slotId, { ...plan, target: override.target, fails: 0, harder: false, reason: '직접 정한 목표' });
+      // 오래 쉰 뒤 직접 정한 무게를 다시 낮추지 않게 쉰 날도 새로 센다.
+      const lastDate = plan.lastDate && dateKey(override.at);
+      plans.set(override.slotId, { target: override.target, fails: 0, harder: false, reason: '직접 정한 목표', lastDate });
       continue;
     }
     for (const entry of session.entries) {
