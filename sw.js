@@ -1,10 +1,10 @@
 // 인터넷 없이 열기와 업데이트. 새 버전은 사용자가 업데이트를 누를 때까지 기다린다.
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const CACHE = `workout-${VERSION}`;
 const FILES = [
   'index.html', 'style.css', 'app.js', 'store.js', 'device.js', 'version.js', 'manifest.webmanifest',
-  'core/defaults.js', 'core/progression.js', 'core/schedule.js', 'core/session.js', 'core/state.js', 'core/summary.js',
-  'ui/calendar.js', 'ui/dom.js', 'ui/routine.js', 'ui/settings.js', 'ui/today.js', 'ui/workout.js',
+  'core/defaults.js', 'core/progression.js', 'core/report.js', 'core/schedule.js', 'core/session.js', 'core/state.js', 'core/summary.js',
+  'ui/calendar.js', 'ui/dom.js', 'ui/records.js', 'ui/routine.js', 'ui/settings.js', 'ui/today.js', 'ui/workout.js',
   'icons/icon-180.png', 'icons/icon-512.png',
 ];
 

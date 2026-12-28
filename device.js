@@ -49,8 +49,8 @@ export async function beep() {
 }
 
 // 저장했으면 true, 사용자가 취소했으면 false.
-export async function saveFile(name, text) {
-  const file = new File([text], name, { type: 'application/json' });
+export async function saveFile(name, text, type = 'application/json') {
+  const file = new File([text], name, { type });
   if (navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file] });

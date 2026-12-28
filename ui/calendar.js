@@ -3,6 +3,7 @@ import { addDays, dayStatus, weekday } from '../core/schedule.js';
 import { elapsed, parseNumber } from '../core/session.js';
 import { clockText, setsText, wordOf } from '../core/summary.js';
 import { DAY_NAMES, button, dayText, h } from './dom.js';
+import * as recordList from './records.js';
 
 const STATUS = { done: '완료', planned: '예정', rest: '쉬는 날', missed: '못 함', moved: '토요일로 옮김' };
 
@@ -76,6 +77,7 @@ function editView(app, s) {
 
 export function render(root, app) {
   const { view } = app;
+  if (view.records) return recordList.render(root, app);
   const { sessions, startedOn, routines } = app.getState();
   const today = app.today();
   view.day ||= today;
@@ -106,6 +108,7 @@ export function render(root, app) {
     h('div', { class: 'weekdays' }, DAY_NAMES.map((d) => h('span', {}, d))),
     h('div', { class: 'days' }, cells),
     h('p', { class: 'soft' }, '✓ 완료 · 맨 맨몸운동 · × 못 함 · →토 토요일로 옮김 · – 쉼'),
+    sessions.length ? button('기록 모아 보기', () => app.go('calendar', { records: true })) : '',
     h('h2', {}, `${dayText(view.day)} ${DAY_NAMES[weekday(view.day)]}요일`),
     ...(records.length ? records.map((s) => (view.editing === s.id ? editView(app, s) : recordView(app, s)))
       : [h('p', {}, `${planned ? `${planned} · ` : ''}${STATUS[status.type]}`), h('p', { class: 'soft' }, '기록이 없습니다')]),

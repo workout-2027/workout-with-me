@@ -87,3 +87,9 @@ label.check input { margin: 0; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .edit-set { display: grid; grid-template-columns: 56px 1fr 1fr; gap: 8px; align-items: center; margin-top: 8px; }
 .edit-set input { margin: 0; }
+
+.report table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.report th, .report td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; }
+.report th { color: var(--soft); font-weight: 500; }
+.report td:nth-child(2) { color: var(--main); font-weight: 600; }
+.report td:nth-child(n+2) { white-space: nowrap; }
